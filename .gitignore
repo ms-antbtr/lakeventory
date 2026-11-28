@@ -1,0 +1,17 @@
+# Local secrets / runtime
+.lakeventory/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.inventory_cache/
+output/
+.reports/
+*.egg-info/
+dist/
+build/
+.env
+.env.*
+workspaces.yaml

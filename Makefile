@@ -10,7 +10,8 @@
 	docker-build docker-build-all docker-test docker-push \
 	publish-test publish
 
-PYTHON ?= python3
+# Prefer local virtualenv when present
+PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 WORKSPACE ?=
 OUT ?=
 OUT_XLSX ?=

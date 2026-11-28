@@ -376,18 +376,18 @@ def _run_single_workspace(args, config, workspace_name: str = None) -> int:
     # Build client and collect findings
     logger.info("Connecting to Databricks workspace...")
     workspace = config.get_workspace(workspace_name) if workspace_name else None
+    http_timeout = getattr(args, "http_timeout_seconds", None)
+    effective_timeout = http_timeout if http_timeout is not None else timeout_seconds
+    if effective_timeout is not None:
+        logger.debug("HTTP timeout for SDK requests: %ss", effective_timeout)
     client = build_workspace_client_with_config(
         root,
         host=getattr(workspace, "host", None),
         token=getattr(workspace, "token", None),
         client_id=getattr(workspace, "client_id", None),
         client_secret=getattr(workspace, "client_secret", None),
-        timeout_seconds=timeout_seconds,
+        timeout_seconds=effective_timeout,
     )
-    http_timeout = getattr(args, "http_timeout_seconds", None)
-    if http_timeout is not None:
-        logger.debug("HTTP timeout for SDK requests: %ss", http_timeout)
-    client = build_workspace_client(root, http_timeout_seconds=http_timeout)
 
     workspace_obj = config.get_workspace(workspace_name) if workspace_name else None
     workspace_host = getattr(workspace_obj, "host", "") if workspace_obj else ""

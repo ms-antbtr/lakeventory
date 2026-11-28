@@ -6,12 +6,25 @@ Handles storing and comparing inventory snapshots to detect changes.
 import json
 import logging
 from datetime import datetime
+from enum import Enum
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from .models import Finding
 
 
 logger = logging.getLogger(__name__)
+
+
+def _json_default(obj: Any) -> Any:
+    """Serialize Enums and other non-JSON values safely for cache snapshots."""
+    if isinstance(obj, Enum):
+        return obj.value
+    if hasattr(obj, "value") and not isinstance(obj, (str, bytes, dict, list)):
+        try:
+            return obj.value
+        except Exception:  # noqa: BLE001
+            pass
+    return str(obj)
 
 
 class InventoryCache:
@@ -69,7 +82,7 @@ class InventoryCache:
         }
         
         with open(filename, "w") as f:
-            json.dump(data, f, indent=2)
+            json.dump(data, f, indent=2, default=_json_default)
         
         return filename
 

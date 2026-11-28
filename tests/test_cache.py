@@ -3,12 +3,17 @@
 import json
 import tempfile
 import time
+from enum import Enum
 from pathlib import Path
 
 import pytest
 
 from lakeventory.cache import InventoryCache
 from lakeventory.models import Finding
+
+
+class _FakeTableType(Enum):
+    MANAGED = "MANAGED"
 
 
 def test_cache_save_snapshot():
@@ -31,6 +36,24 @@ def test_cache_save_snapshot():
             assert data["count"] == 2
             assert len(data["findings"]) == 2
             assert data["findings"][0]["path"] == "/Users/test"
+
+
+def test_cache_save_snapshot_with_enum_notes():
+    """Enums in notes (e.g. SDK TableType) must serialize to JSON."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        cache = InventoryCache(Path(tmpdir))
+        findings = [
+            Finding(
+                path="uc-table:cat.sch.tbl",
+                kind="uc_table",
+                notes=_FakeTableType.MANAGED,  # type: ignore[arg-type]
+            ),
+        ]
+
+        filename = cache.save_snapshot(findings)
+        with open(filename, "r") as f:
+            data = json.load(f)
+        assert data["findings"][0]["notes"] == "MANAGED"
 
 
 def test_cache_load_latest_snapshot():

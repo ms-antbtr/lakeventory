@@ -665,11 +665,15 @@ def collect_unity_catalog(
                 batch_sleep_ms,
             ):
                 table_name = getattr(table, "name", "")
+                table_type = getattr(table, "table_type", "")
+                # SDK may return an Enum (e.g. TableType); keep Finding.notes as str.
+                if hasattr(table_type, "value"):
+                    table_type = table_type.value
                 findings.append(
                     Finding(
                         f"uc-table:{catalog_name}.{schema_name}.{table_name}",
                         "uc_table",
-                        getattr(table, "table_type", ""),
+                        str(table_type or ""),
                     )
                 )
                 table_full_name = f"{catalog_name}.{schema_name}.{table_name}"
